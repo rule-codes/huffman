@@ -3,7 +3,7 @@ public import Bit_Pattern
 extension Huffman {
     public struct Table: Hashable, Sendable {
         @usableFromInline
-        private(set) var entries: [Entry]
+        var entries: [Entry]
 
         @usableFromInline
         let width: UInt32
