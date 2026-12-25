@@ -23,20 +23,26 @@ extension Huffman.Lengths {
         guard frequencies.count <= Huffman.largest else { throw .symbols }
         guard limit <= Huffman.longest else { throw .limit(limit) }
 
-        var symbols = frequencies.indices.filter { frequencies[$0] > 0 }
+        var symbols: [Int] = []
+        symbols.reserveCapacity(frequencies.count)
+        for symbol in frequencies.indices where frequencies[symbol] > 0 {
+            symbols.append(symbol)
+        }
         symbols.sort { (frequencies[$0], $0) < (frequencies[$1], $1) }
 
         let spare = ones == .reserved && !symbols.isEmpty ? 1 : 0
-        let weights = [UInt128](repeating: 0, count: spare) + symbols.map { UInt128(frequencies[$0]) }
+        var weights: [UInt128] = []
+        weights.reserveCapacity(spare + symbols.count)
+        weights.append(contentsOf: repeatElement(0, count: spare))
+        for symbol in symbols {
+            weights.append(UInt128(frequencies[symbol]))
+        }
         guard weights.isEmpty || limit > 0, weights.count <= 1 << Int(limit) else {
             throw .limit(limit)
         }
 
         var values = [UInt8](repeating: 0, count: frequencies.count)
-        let depths = Self.depths(weights: weights, limit: Int(limit))
-        for (symbol, depth) in zip(symbols, depths.dropFirst(spare)) {
-            values[symbol] = depth
-        }
+        Self.deepen(&values, of: symbols, spare: spare, weights: weights, limit: Int(limit))
         self.values = values
     }
 
@@ -54,53 +60,60 @@ extension Huffman.Lengths {
 }
 
 extension Huffman.Lengths {
-    private static func depths(weights: [UInt128], limit: Int) -> [UInt8] {
-        guard weights.count > 1 else { return weights.map { _ in 1 } }
-
-        let taken = 2 * weights.count - 2
-        var levels = [weights.map { _ in true }]
-        var row = weights
-        for _ in 1..<min(limit, weights.dropFirst().count) {
-            let merged = Self.merge(weights, packages: Self.packages(row), count: taken)
-            row = merged.weights
-            levels.append(merged.leaves)
+    private static func deepen(
+        _ values: inout [UInt8],
+        of symbols: [Int],
+        spare: Int,
+        weights: [UInt128],
+        limit: Int
+    ) {
+        guard weights.count > 1 else {
+            for symbol in symbols { values[symbol] = 1 }
+            return
         }
 
-        var depths = [UInt8](repeating: 0, count: weights.count)
+        let taken = 2 * weights.count - 2
+        let levels = max(1, min(limit, weights.count - 1))
+        var isLeaf = [Bool](repeating: false, count: levels * taken)
+        for index in weights.indices.prefix(taken) { isLeaf[index] = true }
+
+        var rows = [UInt128](repeating: 0, count: 2 * taken)
+        var length = min(weights.count, taken)
+        for index in 0..<length { rows[index] = weights[index] }
+        var row = 0
+        for level in 1..<levels {
+            let next = taken - row
+            let packages = length / 2
+            var weight = 0
+            var package = 0
+            var merged = 0
+            while merged < taken, weight < weights.count || package < packages {
+                let joined =
+                    package < packages ? rows[row + 2 * package] + rows[row + 2 * package + 1] : 0
+                if package == packages || weight < weights.count && weights[weight] <= joined {
+                    rows[next + merged] = weights[weight]
+                    isLeaf[level * taken + merged] = true
+                    weight += 1
+                } else {
+                    rows[next + merged] = joined
+                    package += 1
+                }
+                merged += 1
+            }
+            row = next
+            length = merged
+        }
+
         var remaining = taken
-        for level in levels.reversed() {
-            let leaves = level.prefix(remaining).count { $0 }
-            for index in 0..<leaves {
-                depths[index] += 1
+        for level in (0..<levels).reversed() {
+            var leaves = 0
+            for index in 0..<remaining where isLeaf[level * taken + index] {
+                leaves += 1
+            }
+            for index in spare..<max(spare, leaves) {
+                values[symbols[index - spare]] += 1
             }
             remaining = 2 * (remaining - leaves)
         }
-        return depths
-    }
-
-    private static func packages(_ row: [UInt128]) -> [UInt128] {
-        stride(from: 1, to: row.count, by: 2).map { row[$0 - 1] + row[$0] }
-    }
-
-    private static func merge(
-        _ weights: [UInt128],
-        packages: [UInt128],
-        count: Int
-    ) -> (weights: [UInt128], leaves: [Bool]) {
-        var merged: [UInt128] = []
-        var leaves: [Bool] = []
-        merged.reserveCapacity(count)
-        leaves.reserveCapacity(count)
-        var weight = 0
-        var package = 0
-        while merged.count < count, weight < weights.count || package < packages.count {
-            let isLeaf =
-                package == packages.count
-                || weight < weights.count && weights[weight] <= packages[package]
-            merged.append(isLeaf ? weights[weight] : packages[package])
-            leaves.append(isLeaf)
-            if isLeaf { weight += 1 } else { package += 1 }
-        }
-        return (merged, leaves)
     }
 }

@@ -49,10 +49,37 @@ extension Huffman {
 extension Huffman.Code {
     public init(_ lengths: Huffman.Lengths) throws(Huffman.Error) {
         let values = lengths.values
-        let symbols = values.indices
-            .filter { values[$0] > 0 }
-            .sorted { (values[$0], $0) < (values[$1], $1) }
-        try self.init(counts: lengths.counts, symbols: symbols.map { UInt16($0) })
+        let counts = lengths.counts
+        guard Huffman.Completeness(counts: counts) != .oversubscribed else {
+            throw .oversubscribed
+        }
+
+        var places = InlineArray<33, Int>(repeating: 0)
+        var codes = InlineArray<33, UInt64>(repeating: 0)
+        var total = 0
+        var code: UInt64 = 0
+        for (offset, count) in counts.enumerated() {
+            code <<= 1
+            places[offset + 1] = total
+            codes[offset + 1] = code
+            total += Int(count)
+            code += UInt64(count)
+        }
+
+        let end = values.lastIndex { $0 > 0 }.map { $0 + 1 } ?? 0
+        var symbols = [UInt16](repeating: 0, count: total)
+        var words = [Huffman.Word?](repeating: nil, count: end)
+        for symbol in 0..<end where values[symbol] > 0 {
+            let length = Int(values[symbol])
+            symbols[places[length]] = UInt16(symbol)
+            places[length] += 1
+            words[symbol] = Huffman.Word(bits: UInt32(codes[length]), length: values[symbol])
+            codes[length] += 1
+        }
+
+        self.counts = counts
+        self.symbols = symbols
+        self.words = words
     }
 
     public subscript(symbol: UInt16) -> Huffman.Word? {
