@@ -73,7 +73,7 @@ extension Huffman.Lengths {
         }
 
         let taken = 2 * weights.count - 2
-        let levels = max(1, min(limit, weights.count - 1))
+        let levels = max(1, min(limit, weights.dropLast().count))
         var isLeaf = [Bool](repeating: false, count: levels * taken)
         for index in weights.indices.prefix(taken) { isLeaf[index] = true }
 
