@@ -1,5 +1,5 @@
 extension Huffman {
-    public enum Completeness: Hashable {
+    public enum Completeness: Hashable, Sendable {
         case complete
 
         case incomplete

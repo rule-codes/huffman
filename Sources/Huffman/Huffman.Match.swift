@@ -1,5 +1,5 @@
 extension Huffman {
-    public struct Match: Hashable {
+    public struct Match: Hashable, Sendable {
         public let symbol: UInt16
 
         public let length: UInt8
