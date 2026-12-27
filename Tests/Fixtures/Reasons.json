@@ -1,0 +1,226 @@
+[
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "c6087426d07334e6-d25fca6831f8d0c5",
+    "claim": "safe",
+    "reason": "words holds symbols.max() + 1 places, and symbol is an element of remaining, which is a part of symbols, so it is at most that maximum.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "f42e52c6deb801df-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "lengths.counts makes one element for each length up to values.max(), and Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let. So the loop runs at most 32 times, level is from 1 to 32, and places holds 33.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "c47f3bcc55ef69d6-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "lengths.counts makes one element for each length up to values.max(), and Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let. So the loop runs at most 32 times, level is from 1 to 32, and codes holds 33.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init precondition",
+    "digest": "6b8b0da82cb1d05d-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "total starts at 0 and only grows by counts, which lengths.counts makes by adding 1 for each value above 0. Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let. So total is from 0 to 65536.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init precondition",
+    "digest": "dafe3d3c7d86f886-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "end is 0, or one more than an index of values, which is at least 0. Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "852561c2b8526a9f-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "slot is an element of lengths.values that the loop holds above 0, and places holds 33. Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let. So slot is from 1 to 32.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "4ef36ca4791fc4b5-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "slot is an element of lengths.values that the loop holds above 0, and codes holds 33. Lengths.init(_:) refuses more than 65536 values and a value over 32, init(frequencies:limit:ones:) stores one value for each frequency and none over its limit, which is at most 32, and values is a let. So slot is from 1 to 32.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "f6e41db9f305026b-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "symbols holds one place for each value above 0. The loop over counts gives each length the stretch of places after those of the shorter lengths, as long as the number of values with that length, which lengths.counts counted from the same values; places[slot] &+= 1 moves one on for each such value, so place stays in the stretch.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Code.swift init index",
+    "digest": "60d2d2d1ccf2b8d6-b6a9bd165a6165eb",
+    "claim": "safe",
+    "reason": "words holds end places, and end is one more than the last index whose value is above 0. The loop runs only for a symbol whose value is above 0, so symbol is below end.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift counts index",
+    "digest": "14630164e637b816-f732c417baea06a6",
+    "claim": "safe",
+    "reason": "counts holds values.max() places, and value is an element of values that the loop holds above 0. So value - 1 is from 0 to one below that count.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "960415151de01de9-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "The symbol of an entry is an index of frequencies, written only by the loop over frequencies.enumerated() in init(frequencies:limit:ones:), the one caller. It hands over values with frequencies.count places.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen precondition",
+    "digest": "2dabcd7aeecf25ab-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. So the count is at least 2 and at most 32 * 131072.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen precondition",
+    "digest": "a0081967989f3178-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. So the count is at least 4 and at most 2 * 131072.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen precondition",
+    "digest": "1abbeca2495db497-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. length is min(weights.count, taken), the smaller of two numbers of at least 2.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "094ef66ac89ea42c-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. index is below length, which is at most taken, and rows holds 2 * taken elements.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "e8029c2674703a51-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. index is below length, which is at most taken, and isLeaf holds levels * taken elements with levels at least 1.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "1b3e91c290a3a943-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. rows holds two halves of taken elements: row is 0 or taken, and next = taken - row is the other. package is below packages, which is length / 2, and length is at most taken: it starts as min(weights.count, taken) and then is merged, which the loop holds to taken. So first is below row + taken.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "3c9e763ea8dfa8cc-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. rows holds two halves of taken elements: row is 0 or taken, and next = taken - row is the other. package is below packages, which is length / 2, and length is at most taken: it starts as min(weights.count, taken) and then is merged, which the loop holds to taken. So 2 * package + 1 is below length, and first + 1 is below row + taken.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "fe6f0805f81cbd8d-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. rows holds two halves of taken elements: row is 0 or taken, and next = taken - row is the other. The loop holds merged below taken, so next + merged is below 2 * taken.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "93634c3f90f160d7-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. isLeaf holds levels * taken elements, one stretch of taken for each level. level is below levels and the loop holds merged below taken.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen range",
+    "digest": "453f84daea00d1ec-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. remaining starts as taken, and leaves counts places among the first remaining, so remaining - leaves is at least 0, and so is twice that.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "6216441291f1dd2f-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "deepen has one caller, init(frequencies:limit:ones:). It hands over one weight for each entry of ranked and at most one more, of at most 65536 frequencies, and past the guard there are at least 2. So taken, 2 * weights.count - 2, is from 2 to 131072, and levels is from 1 to 32, as limit is. isLeaf holds levels * taken elements, one stretch of taken for each level. index is below remaining, which starts as taken. After a level it is twice the places that are no leaf among the first remaining; each of those is one package of two elements of the row below, of which the loop above made at most length / 2, so it is at most the length of that row, which is at most taken.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Lengths.swift deepen index",
+    "digest": "071dd425f907df05-1f6370fbbb342892",
+    "claim": "safe",
+    "reason": "The symbol of an entry is an index of frequencies, written only by the loop over frequencies.enumerated() in init(frequencies:limit:ones:), the one caller. It hands over values with frequencies.count places.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift subscript arithmetic",
+    "digest": "bb59b9fa43fef640-a5fad72c49ce958e",
+    "claim": "safe",
+    "reason": "init(_:order:) stores min(code.counts.count, 10), and insert writes min(rest, 10), so a width is from 0 to 10. So 1 << width is at least 1. The checked form stays because the wrapping one made this lookup 5 to 10% slower.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift subscript arithmetic",
+    "digest": "37a3b5f1debf61bc-a5fad72c49ce958e",
+    "claim": "safe",
+    "reason": "init(_:order:) stores min(code.counts.count, 10), and insert writes min(rest, 10), so a width is from 0 to 10. So width is at most 32. The checked form stays because the wrapping one made this lookup 5 to 10% slower.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift subscript index",
+    "digest": "7f621d0ab7b52ccd-a5fad72c49ce958e",
+    "claim": "safe",
+    "reason": "Every entries of a table starts as the 1 << width empty entries that init(_:order:) makes, with a width from 0 to 10. insert writes the width of a next part in one place, after which it appends 1 << that width entries, from 1 to 10 bits, at the old count, which it stores as the value; nothing takes entries away. So a part that starts at an offset with a width holds the offsets up to offset + (1 << width). index is the lowest or the highest width bits of bits, so it is below 1 << width; offset and width start as those of the first part and then are the value and the width of one entry.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift subscript arithmetic",
+    "digest": "fe45ba58cfdaa339-a5fad72c49ce958e",
+    "claim": "safe",
+    "reason": "Every entries of a table starts as the 1 << width empty entries that init(_:order:) makes, with a width from 0 to 10. insert writes the width of a next part in one place, after which it appends 1 << that width entries, from 1 to 10 bits, at the old count, which it stores as the value; nothing takes entries away. So a part that starts at an offset with a width holds the offsets up to offset + (1 << width). A code has at most 65536 symbols of at most 32 bits, so at most three parts of 1024 entries for each: the count stays below 2^28, and the sum is below it.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift empty precondition",
+    "digest": "a1f49425915bfc85-860950b51e342443",
+    "claim": "safe",
+    "reason": "empty(width:) has two callers: init(_:order:) hands over min(code.counts.count, 10) and insert min(rest, 10) with rest above 0. So the shift is from 0 to 10 and the count from 1 to 1024.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift insert index",
+    "digest": "f811c04e697cc900-b6fe587e9355e041",
+    "claim": "safe",
+    "reason": "Every entries of a table starts as the 1 << width empty entries that init(_:order:) makes, with a width from 0 to 10. insert writes the width of a next part in one place, after which it appends 1 << that width entries, from 1 to 10 bits, at the old count, which it stores as the value; nothing takes entries away. So a part that starts at an offset with a width holds the offsets up to offset + (1 << width). field is width bits, and index(_:width:) gives width bits, so position is inside the part at offset.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift insert index",
+    "digest": "4c03bac8ab2d2787-b6fe587e9355e041",
+    "claim": "safe",
+    "reason": "Every entries of a table starts as the 1 << width empty entries that init(_:order:) makes, with a width from 0 to 10. insert writes the width of a next part in one place, after which it appends 1 << that width entries, from 1 to 10 bits, at the old count, which it stores as the value; nothing takes entries away. So a part that starts at an offset with a width holds the offsets up to offset + (1 << width). field is width bits, and index(_:width:) gives width bits, so position is inside the part at offset, and entries has only grown since.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift insert range",
+    "digest": "b2009db4b4d9dc44-b6fe587e9355e041",
+    "claim": "safe",
+    "reason": "The loop above ends with rest at most width, and width is from 0 to 10: init(_:order:) stores min(code.counts.count, 10) and insert writes min(rest, 10). rest starts as the length of a word, at least 1, and stays above 0. So the shift is from 0 to 9 and span is at least 1.",
+    "writer": 9698
+  },
+  {
+    "place": "Sources/Huffman/Huffman.Table.swift insert index",
+    "digest": "70ec7a50020716e5-b6fe587e9355e041",
+    "claim": "safe",
+    "reason": "Every entries of a table starts as the 1 << width empty entries that init(_:order:) makes, with a width from 0 to 10. insert writes the width of a next part in one place, after which it appends 1 << that width entries, from 1 to 10 bits, at the old count, which it stores as the value; nothing takes entries away. So a part that starts at an offset with a width holds the offsets up to offset + (1 << width). first is the lowest rest bits of the word times span, 1 << (width - rest), so first + step is below 1 << width, and index(_:width:) gives width bits.",
+    "writer": 9698
+  }
+]

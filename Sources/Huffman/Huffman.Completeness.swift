@@ -10,10 +10,12 @@ extension Huffman {
 
 extension Huffman.Completeness {
     init(counts: [UInt32]) {
-        let whole: UInt64 = 1 << UInt64(Huffman.longest)
+        let whole: UInt64 = 1 << Huffman.longest
         var sum: UInt64 = 0
-        for (offset, count) in counts.enumerated() {
-            sum += UInt64(count) << UInt64(Huffman.longest - 1 - offset)
+        var share = whole
+        for count in counts {
+            share >>= 1
+            sum &+= UInt64(count) &* share
         }
         self =
             if sum == whole {

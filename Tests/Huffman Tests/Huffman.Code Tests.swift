@@ -110,6 +110,29 @@ import Testing
         #expect(code[32]?.length == 32)
     }
 
+    @Test func `counts of 32 lengths are a code, and no count is the empty code`() throws {
+        let long = try Huffman.Code(counts: repeatElement(0, count: 31) + [1], symbols: [4])
+        #expect(long[4]?.bits == 0 && long[4]?.length == 32)
+        let empty = try Huffman.Code(counts: [], symbols: [])
+        #expect(empty.symbols.isEmpty && empty[0] == nil)
+    }
+
+    @Test func `the greatest alphabet has a word for every symbol`() throws {
+        let code = try Huffman.Code(Huffman.Lengths(repeatElement(16, count: 65_536)))
+        #expect(code.completeness == .complete)
+        #expect((0...UInt16.max).allSatisfy { code[$0]?.bits == UInt32($0) })
+        #expect(try Huffman.Code(counts: code.counts, symbols: code.symbols) == code)
+    }
+
+    @Test func `the greatest counts are oversubscribed only once the symbols are there`() {
+        #expect(throws: Huffman.Error.symbols) {
+            try Huffman.Code(counts: repeatElement(.max, count: 32), symbols: [4])
+        }
+        #expect(throws: Huffman.Error.oversubscribed) {
+            try Huffman.Code(counts: [3], symbols: 0..<3)
+        }
+    }
+
     @Test func `what is no code is refused`() {
         #expect(throws: Huffman.Error.oversubscribed) {
             try Huffman.Code(Huffman.Lengths([1, 1, 1]))

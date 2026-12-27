@@ -23,26 +23,24 @@ extension Huffman.Lengths {
         guard frequencies.count <= Huffman.largest else { throw .symbols }
         guard limit <= Huffman.longest else { throw .limit(limit) }
 
-        var symbols: [Int] = []
-        symbols.reserveCapacity(frequencies.count)
-        for symbol in frequencies.indices where frequencies[symbol] > 0 {
-            symbols.append(symbol)
+        var ranked: [(frequency: UInt64, symbol: Int)] = []
+        ranked.reserveCapacity(frequencies.count)
+        for (symbol, frequency) in frequencies.enumerated() where frequency > 0 {
+            ranked.append((frequency, symbol))
         }
-        symbols.sort { (frequencies[$0], $0) < (frequencies[$1], $1) }
+        ranked.sort { $0 < $1 }
 
-        let spare = ones == .reserved && !symbols.isEmpty ? 1 : 0
+        let spare = ones == .reserved && !ranked.isEmpty ? 1 : 0
         var weights: [UInt128] = []
-        weights.reserveCapacity(spare + symbols.count)
-        weights.append(contentsOf: repeatElement(0, count: spare))
-        for symbol in symbols {
-            weights.append(UInt128(frequencies[symbol]))
-        }
-        guard weights.isEmpty || limit > 0, weights.count <= 1 << Int(limit) else {
+        weights.reserveCapacity(ranked.count &+ spare)
+        if spare > 0 { weights.append(0) }
+        for entry in ranked { weights.append(UInt128(entry.frequency)) }
+        guard weights.isEmpty || limit > 0, UInt64(truncatingIfNeeded: weights.count) <= 1 << UInt64(limit) else {
             throw .limit(limit)
         }
 
         var values = [UInt8](repeating: 0, count: frequencies.count)
-        Self.deepen(&values, of: symbols, spare: spare, weights: weights, limit: Int(limit))
+        Self.deepen(&values, of: ranked, spare: spare, weights: weights, limit: Int(limit))
         self.values = values
     }
 
@@ -53,7 +51,7 @@ extension Huffman.Lengths {
     var counts: [UInt32] {
         var counts = [UInt32](repeating: 0, count: Int(values.max() ?? 0))
         for value in values where value > 0 {
-            counts[Int(value) - 1] += 1
+            counts[Int(value) &- 1] &+= 1
         }
         return counts
     }
@@ -62,40 +60,41 @@ extension Huffman.Lengths {
 extension Huffman.Lengths {
     private static func deepen(
         _ values: inout [UInt8],
-        of symbols: [Int],
+        of ranked: [(frequency: UInt64, symbol: Int)],
         spare: Int,
         weights: [UInt128],
         limit: Int
     ) {
         guard weights.count > 1 else {
-            for symbol in symbols { values[symbol] = 1 }
+            for entry in ranked { values[entry.symbol] = 1 }
             return
         }
 
-        let taken = 2 * weights.count - 2
+        let taken = 2 &* weights.count &- 2
         let levels = max(1, min(limit, weights.dropLast().count))
-        var isLeaf = [Bool](repeating: false, count: levels * taken)
-        for index in weights.indices.prefix(taken) { isLeaf[index] = true }
-
-        var rows = [UInt128](repeating: 0, count: 2 * taken)
+        var isLeaf = [Bool](repeating: false, count: levels &* taken)
+        var rows = [UInt128](repeating: 0, count: 2 &* taken)
         var length = min(weights.count, taken)
-        for index in 0..<length { rows[index] = weights[index] }
+        for (index, weight) in weights.prefix(length).enumerated() {
+            rows[index] = weight
+            isLeaf[index] = true
+        }
         var row = 0
         for level in 1..<levels {
-            let next = taken - row
+            let next = taken &- row
             let packages = length / 2
             var weight = 0
             var package = 0
             var merged = 0
             while merged < taken, weight < weights.count || package < packages {
-                let joined =
-                    package < packages ? rows[row + 2 * package] + rows[row + 2 * package + 1] : 0
-                if package == packages || weight < weights.count && weights[weight] <= joined {
-                    rows[next + merged] = weights[weight]
-                    isLeaf[level * taken + merged] = true
+                let single = weight < weights.count ? weights[weight] : .max
+                let first = row &+ 2 &* package
+                let joined = package < packages ? rows[first] &+ rows[first &+ 1] : .max
+                rows[next &+ merged] = min(single, joined)
+                if single <= joined {
+                    isLeaf[level &* taken &+ merged] = true
                     weight += 1
                 } else {
-                    rows[next + merged] = joined
                     package += 1
                 }
                 merged += 1
@@ -107,13 +106,13 @@ extension Huffman.Lengths {
         var remaining = taken
         for level in (0..<levels).reversed() {
             var leaves = 0
-            for index in 0..<remaining where isLeaf[level * taken + index] {
+            for index in 0..<remaining where isLeaf[level &* taken &+ index] {
                 leaves += 1
             }
-            for index in spare..<max(spare, leaves) {
-                values[symbols[index - spare]] += 1
+            for entry in ranked.prefix(max(0, leaves &- spare)) {
+                values[entry.symbol] &+= 1
             }
-            remaining = 2 * (remaining - leaves)
+            remaining = 2 &* (remaining &- leaves)
         }
     }
 }

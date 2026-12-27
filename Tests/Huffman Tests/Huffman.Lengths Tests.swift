@@ -30,6 +30,29 @@ import Testing
         #expect(lengths.values.count { $0 == 9 } == 88)
     }
 
+    @Test func `the greatest alphabet of the greatest frequencies fills 16 bits, and one word less where ones are reserved`() throws {
+        let frequencies = [UInt64](repeating: .max, count: 65_536)
+        for limit in [16, 32] as [UInt8] {
+            let lengths = try Huffman.Lengths(frequencies: frequencies, limit: limit)
+            #expect(lengths.values.allSatisfy { $0 == 16 })
+        }
+        let reserved = try Huffman.Lengths(frequencies: frequencies, limit: 32, ones: .reserved)
+        #expect(reserved.completeness == .incomplete)
+        #expect(reserved.values.count { $0 == 16 } == 65_535)
+        #expect(reserved.values.count { $0 == 17 } == 1)
+    }
+
+    @Test func `doubling frequencies need the longest word there is`() throws {
+        let frequencies = (0..<33).map { UInt64(1) << UInt64($0) }
+        let lengths = try Huffman.Lengths(frequencies: frequencies, limit: 32)
+        #expect(lengths.values == [32] + (1...32).reversed())
+        #expect(try Huffman.Lengths([UInt8](repeating: 0, count: 65_536)).values.count == 65_536)
+    }
+
+    @Test func `as many symbols as the limit has words fit`() throws {
+        #expect(try Huffman.Lengths(frequencies: [1, 1, 1, 1], limit: 2).values == [2, 2, 2, 2])
+    }
+
     @Test func `a limit that is too small or too great is refused`() {
         #expect(throws: Huffman.Error.limit(2)) {
             try Huffman.Lengths(frequencies: [1, 1, 1, 1, 1], limit: 2)

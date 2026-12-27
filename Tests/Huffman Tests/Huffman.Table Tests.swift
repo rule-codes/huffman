@@ -28,6 +28,12 @@ import Testing
         try check(Huffman.Code(Huffman.Lengths((1...32).map { UInt8($0) } + [32])), bits: [])
     }
 
+    @Test func `the greatest alphabet is found at every word`() throws {
+        let code = try Huffman.Code(Huffman.Lengths(repeatElement(16, count: 65_536)))
+        let table = Huffman.Table(code, order: .msb)
+        #expect((0...UInt16.max).allSatisfy { table[UInt32($0) << 16 | 0xFFFF]?.symbol == $0 })
+    }
+
     @Test func `a table finds what a search through the words finds`() throws {
         var random = Seeded(322)
         for round in 0..<60 {

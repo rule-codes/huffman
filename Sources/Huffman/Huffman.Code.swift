@@ -11,12 +11,12 @@ extension Huffman {
             symbols: some Swift.Sequence<UInt16>
         ) throws(Huffman.Error) {
             var counts = Array(counts)
-            while counts.last == 0 { counts.removeLast() }
+            while counts.last == 0 { _ = counts.popLast() }
             guard counts.count <= Huffman.longest else {
                 throw .length(UInt8(clamping: counts.count))
             }
             let symbols = Array(symbols)
-            guard counts.reduce(0, { $0 + UInt64($1) }) == UInt64(symbols.count) else {
+            guard counts.reduce(0, { $0 &+ UInt64($1) }) == UInt64(symbols.count) else {
                 throw .symbols
             }
             guard Huffman.Completeness(counts: counts) != .oversubscribed else {
@@ -26,15 +26,14 @@ extension Huffman {
             var words = [Word?](repeating: nil, count: symbols.max().map { Int($0) + 1 } ?? 0)
             var next: UInt64 = 0
             var remaining = symbols[...]
-            for (offset, count) in counts.enumerated() {
+            var length: UInt8 = 0
+            for count in counts {
+                length &+= 1
                 next <<= 1
                 for symbol in remaining.prefix(Int(count)) {
                     guard words[Int(symbol)] == nil else { throw .duplicate(symbol) }
-                    words[Int(symbol)] = Word(
-                        bits: UInt32(next),
-                        length: UInt8(offset + 1)
-                    )
-                    next += 1
+                    words[Int(symbol)] = Word(bits: UInt32(truncatingIfNeeded: next), length: length)
+                    next &+= 1
                 }
                 remaining = remaining.dropFirst(Int(count))
             }
@@ -58,23 +57,27 @@ extension Huffman.Code {
         var codes = InlineArray<33, UInt64>(repeating: 0)
         var total = 0
         var code: UInt64 = 0
-        for (offset, count) in counts.enumerated() {
+        var level = 0
+        for count in counts {
+            level &+= 1
             code <<= 1
-            places[offset + 1] = total
-            codes[offset + 1] = code
-            total += Int(count)
-            code += UInt64(count)
+            places[level] = total
+            codes[level] = code
+            total &+= Int(count)
+            code &+= UInt64(count)
         }
 
-        let end = values.lastIndex { $0 > 0 }.map { $0 + 1 } ?? 0
+        let end = values.lastIndex { $0 > 0 }.map { $0 &+ 1 } ?? 0
         var symbols = [UInt16](repeating: 0, count: total)
         var words = [Huffman.Word?](repeating: nil, count: end)
-        for symbol in 0..<end where values[symbol] > 0 {
-            let length = Int(values[symbol])
-            symbols[places[length]] = UInt16(symbol)
-            places[length] += 1
-            words[symbol] = Huffman.Word(bits: UInt32(codes[length]), length: values[symbol])
-            codes[length] += 1
+        for (symbol, length) in values.enumerated() where length > 0 {
+            let slot = Int(length)
+            let place = places[slot]
+            let bits = codes[slot]
+            symbols[place] = UInt16(truncatingIfNeeded: symbol)
+            words[symbol] = Huffman.Word(bits: UInt32(truncatingIfNeeded: bits), length: length)
+            places[slot] &+= 1
+            codes[slot] &+= 1
         }
 
         self.counts = counts
