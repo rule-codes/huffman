@@ -54,17 +54,17 @@ extension Huffman.Code {
         }
 
         var places = InlineArray<33, Int>(repeating: 0)
-        var codes = InlineArray<33, UInt64>(repeating: 0)
+        var shifts = InlineArray<33, UInt32>(repeating: 0)
         var total = 0
-        var code: UInt64 = 0
+        var code: UInt32 = 0
         var level = 0
         for count in counts {
             level &+= 1
             code <<= 1
             places[level] = total
-            codes[level] = code
+            shifts[level] = code &- UInt32(truncatingIfNeeded: total)
             total &+= Int(count)
-            code &+= UInt64(count)
+            code &+= count
         }
 
         let end = values.lastIndex { $0 > 0 }.map { $0 &+ 1 } ?? 0
@@ -73,11 +73,10 @@ extension Huffman.Code {
         for (symbol, length) in values.enumerated() where length > 0 {
             let slot = Int(length)
             let place = places[slot]
-            let bits = codes[slot]
+            let bits = UInt32(truncatingIfNeeded: place) &+ shifts[slot]
             symbols[place] = UInt16(truncatingIfNeeded: symbol)
-            words[symbol] = Huffman.Word(bits: UInt32(truncatingIfNeeded: bits), length: length)
-            places[slot] &+= 1
-            codes[slot] &+= 1
+            words[symbol] = Huffman.Word(bits: bits, length: length)
+            places[slot] = place &+ 1
         }
 
         self.counts = counts
