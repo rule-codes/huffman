@@ -1,5 +1,6 @@
 import Bit_Pattern
 import Huffman
+import Random
 import Testing
 
 @Suite struct `Huffman.Table Tests` {
@@ -35,7 +36,7 @@ import Testing
     }
 
     @Test func `a table finds what a search through the words finds`() throws {
-        var random = Seeded(322)
+        var random = Random.Splitmix64(seed: 322)
         for round in 0..<60 {
             let count = Int.random(in: 1...300, using: &random)
             let frequencies = (0..<count).map { _ in

@@ -1,4 +1,5 @@
 import Huffman
+import Random
 import Testing
 
 @Suite struct `Huffman.Ones Tests` {
@@ -27,7 +28,7 @@ import Testing
     }
 
     @Test func `no word of a random code is only one-bits`() throws {
-        var random = Seeded(10918)
+        var random = Random.Splitmix64(seed: 10918)
         for _ in 0..<200 {
             let count = Int.random(in: 1...256, using: &random)
             let frequencies = (0..<count).map { _ in

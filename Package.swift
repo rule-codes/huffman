@@ -15,7 +15,8 @@ let package = Package(
         .library(name: "Huffman", targets: ["Huffman"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/bit", branch: "main")
+        .package(url: "https://github.com/rule-codes/bit", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -29,6 +30,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Huffman"),
                 .product(name: "Bit Pattern", package: "bit"),
+                .product(name: "Random", package: "random"),
             ]
         ),
     ],

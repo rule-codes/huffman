@@ -1,4 +1,5 @@
 import Huffman
+import Random
 import Testing
 
 @Suite struct `Huffman.Lengths Tests` {
@@ -76,7 +77,7 @@ import Testing
     }
 
     @Test func `random frequencies fill Kraft's sum within the limit`() throws {
-        var random = Seeded(1951)
+        var random = Random.Splitmix64(seed: 1951)
         for _ in 0..<400 {
             let count = Int.random(in: 2...300, using: &random)
             let frequencies = (0..<count).map { _ in
@@ -90,7 +91,7 @@ import Testing
     }
 
     @Test func `the cost is the least of every possible code`() throws {
-        var random = Seeded(81)
+        var random = Random.Splitmix64(seed: 81)
         for _ in 0..<150 {
             let count = Int.random(in: 2...6, using: &random)
             let limit = Int.random(in: 3...5, using: &random)
