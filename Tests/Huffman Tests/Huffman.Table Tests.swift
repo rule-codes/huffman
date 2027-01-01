@@ -26,7 +26,7 @@ import Testing
     }
 
     @Test func `words up to 32 bits are found`() throws {
-        try check(Huffman.Code(Huffman.Lengths((1...32).map { UInt8($0) } + [32])), bits: [])
+        try check(Huffman.Code(Huffman.Lengths((1...32).map { Huffman.Length(clamping: $0) } + [32])), bits: [])
     }
 
     @Test func `the greatest alphabet is found at every word`() throws {
@@ -44,7 +44,7 @@ import Testing
             }
             let lengths = try Huffman.Lengths(
                 frequencies: frequencies,
-                limit: UInt8.random(in: 9...32, using: &random),
+                limit: Huffman.Length(clamping: Int.random(in: 9...32, using: &random)),
                 ones: round.isMultiple(of: 2) ? .available : .reserved
             )
             let kept = lengths.values.enumerated().map { $0.offset % 7 == 3 ? 0 : $0.element }

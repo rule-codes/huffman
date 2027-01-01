@@ -33,7 +33,7 @@ import Testing
 
     @Test func `the greatest alphabet of the greatest frequencies fills 16 bits, and one word less where ones are reserved`() throws {
         let frequencies = [UInt64](repeating: .max, count: 65_536)
-        for limit in [16, 32] as [UInt8] {
+        for limit in [16, 32] as [Huffman.Length] {
             let lengths = try Huffman.Lengths(frequencies: frequencies, limit: limit)
             #expect(lengths.values.allSatisfy { $0 == 16 })
         }
@@ -46,8 +46,8 @@ import Testing
     @Test func `doubling frequencies need the longest word there is`() throws {
         let frequencies = (0..<33).map { UInt64(1) << UInt64($0) }
         let lengths = try Huffman.Lengths(frequencies: frequencies, limit: 32)
-        #expect(lengths.values == [32] + (1...32).reversed())
-        #expect(try Huffman.Lengths([UInt8](repeating: 0, count: 65_536)).values.count == 65_536)
+        #expect(lengths.values == [32] + (1...32).reversed().map { Huffman.Length(clamping: $0) })
+        #expect(try Huffman.Lengths([Huffman.Length](repeating: 0, count: 65_536)).values.count == 65_536)
     }
 
     @Test func `as many symbols as the limit has words fit`() throws {
@@ -61,13 +61,13 @@ import Testing
         #expect(throws: Huffman.Error.limit(0)) {
             try Huffman.Lengths(frequencies: [1], limit: 0)
         }
-        #expect(throws: Huffman.Error.limit(33)) {
-            try Huffman.Lengths(frequencies: [1], limit: 33)
+        #expect(throws: Huffman.Error.length(33)) {
+            try Huffman.Lengths(frequencies: [1], limit: Huffman.Length(bits: 33))
         }
     }
 
     @Test func `a length over 32 and an alphabet over 65536 are refused`() {
-        #expect(throws: Huffman.Error.length(33)) { try Huffman.Lengths([1, 33]) }
+        #expect(throws: Huffman.Error.length(33)) { try Huffman.Lengths([1, Huffman.Length(bits: 33)]) }
         #expect(throws: Huffman.Error.symbols) {
             try Huffman.Lengths(repeatElement(0, count: 65_537))
         }
@@ -83,10 +83,10 @@ import Testing
             let frequencies = (0..<count).map { _ in
                 UInt64(1) << UInt64.random(in: 0...40, using: &random)
             }
-            let limit = UInt8.random(in: 9...16, using: &random)
+            let limit = Huffman.Length(clamping: Int.random(in: 9...16, using: &random))
             let lengths = try Huffman.Lengths(frequencies: frequencies, limit: limit)
             #expect(lengths.values.allSatisfy { (1...limit).contains($0) })
-            #expect(lengths.values.reduce(0) { $0 + (1 << (16 - Int($1))) } == 1 << 16)
+            #expect(lengths.values.reduce(0) { $0 + (1 << (16 - Int($1.bits))) } == 1 << 16)
         }
     }
 
@@ -99,10 +99,10 @@ import Testing
             for ones in [Huffman.Ones.available, .reserved] {
                 let lengths = try Huffman.Lengths(
                     frequencies: frequencies,
-                    limit: UInt8(limit),
+                    limit: Huffman.Length(clamping: limit),
                     ones: ones
                 )
-                let cost = zip(frequencies, lengths.values).reduce(0) { $0 + $1.0 * UInt64($1.1) }
+                let cost = zip(frequencies, lengths.values).reduce(0) { $0 + $1.0 * UInt64($1.1.bits) }
                 let room = (1 << limit) - (ones == .reserved ? 1 : 0)
                 #expect(cost == least(frequencies[...], limit: limit, room: room))
             }

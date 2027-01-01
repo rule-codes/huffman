@@ -10,7 +10,7 @@ extension Huffman {
 
 extension Huffman.Completeness {
     init(counts: [UInt32]) {
-        let whole: UInt64 = 1 << Huffman.longest
+        let whole: UInt64 = 1 << UInt64(Huffman.Length.longest.bits)
         var sum: UInt64 = 0
         var share = whole
         for count in counts {

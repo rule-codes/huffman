@@ -10,7 +10,7 @@ import Testing
     }
 
     @Test func `one word of 32 bits more or less is seen`() throws {
-        let complete = (1...32).map { UInt8($0) } + [32]
+        let complete = (1...32).map { Huffman.Length(clamping: $0) } + [32]
         #expect(try Huffman.Lengths(complete).completeness == .complete)
         #expect(try Huffman.Lengths(complete.dropLast()).completeness == .incomplete)
         #expect(try Huffman.Lengths(complete + [32]).completeness == .oversubscribed)
@@ -18,8 +18,8 @@ import Testing
 
     @Test func `the fixed codes of RFC 1951 are complete and, for 30 distances, incomplete`() throws {
         let literals =
-            [UInt8](repeating: 8, count: 144) + [UInt8](repeating: 9, count: 112)
-            + [UInt8](repeating: 7, count: 24) + [UInt8](repeating: 8, count: 8)
+            [Huffman.Length](repeating: 8, count: 144) + [Huffman.Length](repeating: 9, count: 112)
+            + [Huffman.Length](repeating: 7, count: 24) + [Huffman.Length](repeating: 8, count: 8)
         #expect(try Huffman.Code(Huffman.Lengths(literals)).completeness == .complete)
         let distances = try Huffman.Lengths(repeatElement(5, count: 30))
         #expect(try Huffman.Code(distances).completeness == .incomplete)

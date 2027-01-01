@@ -12,7 +12,7 @@ extension Huffman {
         ) throws(Huffman.Error) {
             var counts = Array(counts)
             while counts.last == 0 { _ = counts.popLast() }
-            guard counts.count <= Huffman.longest else {
+            guard counts.count <= Int(Huffman.Length.longest.bits) else {
                 throw .length(UInt8(clamping: counts.count))
             }
             let symbols = Array(symbols)
@@ -71,11 +71,11 @@ extension Huffman.Code {
         var symbols = [UInt16](repeating: 0, count: total)
         var words = [Huffman.Word?](repeating: nil, count: end)
         for (symbol, length) in values.enumerated() where length > 0 {
-            let slot = Int(length)
+            let slot = Int(length.bits)
             let place = places[slot]
             let bits = UInt32(truncatingIfNeeded: place) &+ shifts[slot]
             symbols[place] = UInt16(truncatingIfNeeded: symbol)
-            words[symbol] = Huffman.Word(bits: bits, length: length)
+            words[symbol] = Huffman.Word(bits: bits, length: length.bits)
             places[slot] = place &+ 1
         }
 

@@ -1,13 +1,10 @@
 extension Huffman {
     public struct Lengths: Hashable, Sendable {
-        public let values: [UInt8]
+        public let values: [Huffman.Length]
 
-        public init(_ values: some Swift.Sequence<UInt8>) throws(Huffman.Error) {
+        public init(_ values: some Swift.Sequence<Huffman.Length>) throws(Huffman.Error) {
             let values = Array(values)
             guard values.count <= Huffman.largest else { throw .symbols }
-            for value in values where value > Huffman.longest {
-                throw .length(value)
-            }
             self.values = values
         }
     }
@@ -16,12 +13,11 @@ extension Huffman {
 extension Huffman.Lengths {
     public init(
         frequencies: some Swift.Sequence<UInt64>,
-        limit: UInt8,
+        limit: Huffman.Length,
         ones: Huffman.Ones = .available
     ) throws(Huffman.Error) {
         let frequencies = Array(frequencies)
         guard frequencies.count <= Huffman.largest else { throw .symbols }
-        guard limit <= Huffman.longest else { throw .limit(limit) }
 
         var ranked: [(frequency: UInt64, symbol: Int)] = []
         ranked.reserveCapacity(frequencies.count)
@@ -35,12 +31,12 @@ extension Huffman.Lengths {
         weights.reserveCapacity(ranked.count &+ spare)
         if spare > 0 { weights.append(0) }
         for entry in ranked { weights.append(UInt128(entry.frequency)) }
-        guard weights.isEmpty || limit > 0, UInt64(truncatingIfNeeded: weights.count) <= 1 << UInt64(limit) else {
+        guard weights.isEmpty || limit > 0, UInt64(truncatingIfNeeded: weights.count) <= 1 << UInt64(limit.bits) else {
             throw .limit(limit)
         }
 
-        var values = [UInt8](repeating: 0, count: frequencies.count)
-        Self.deepen(&values, of: ranked, spare: spare, weights: weights, limit: Int(limit))
+        var values = [Huffman.Length](repeating: 0, count: frequencies.count)
+        Self.deepen(&values, of: ranked, spare: spare, weights: weights, limit: Int(limit.bits))
         self.values = values
     }
 
@@ -49,9 +45,9 @@ extension Huffman.Lengths {
     }
 
     var counts: [UInt32] {
-        var counts = [UInt32](repeating: 0, count: Int(values.max() ?? 0))
+        var counts = [UInt32](repeating: 0, count: Int((values.max() ?? 0).bits))
         for value in values where value > 0 {
-            counts[Int(value) &- 1] &+= 1
+            counts[Int(value.bits) &- 1] &+= 1
         }
         return counts
     }
@@ -59,7 +55,7 @@ extension Huffman.Lengths {
 
 extension Huffman.Lengths {
     private static func deepen(
-        _ values: inout [UInt8],
+        _ values: inout [Huffman.Length],
         of ranked: [(frequency: UInt64, symbol: Int)],
         spare: Int,
         weights: [UInt128],
@@ -110,7 +106,7 @@ extension Huffman.Lengths {
                 leaves += 1
             }
             for entry in ranked.prefix(max(0, leaves &- spare)) {
-                values[entry.symbol] &+= 1
+                values[entry.symbol] = Huffman.Length(unchecked: values[entry.symbol].bits &+ 1)
             }
             remaining = 2 &* (remaining &- leaves)
         }

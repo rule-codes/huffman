@@ -15,8 +15,8 @@ import Testing
     @Test func `the fixed literal code of RFC 1951 section 3.2.6`() throws {
         let code = try Huffman.Code(
             Huffman.Lengths(
-                [UInt8](repeating: 8, count: 144) + [UInt8](repeating: 9, count: 112)
-                    + [UInt8](repeating: 7, count: 24) + [UInt8](repeating: 8, count: 8)
+                [Huffman.Length](repeating: 8, count: 144) + [Huffman.Length](repeating: 9, count: 112)
+                    + [Huffman.Length](repeating: 7, count: 24) + [Huffman.Length](repeating: 8, count: 8)
             )
         )
         #expect(
@@ -105,7 +105,7 @@ import Testing
     @Test func `no symbol, one symbol and the longest word`() throws {
         #expect(try Huffman.Code(Huffman.Lengths([0, 0])).symbols.isEmpty)
         #expect(try text(Huffman.Code(Huffman.Lengths([0, 1]))[1]) == "0")
-        let code = try Huffman.Code(Huffman.Lengths((1...32).map { UInt8($0) } + [32]))
+        let code = try Huffman.Code(Huffman.Lengths((1...32).map { Huffman.Length(clamping: $0) } + [32]))
         #expect(code[32]?.bits == .max)
         #expect(code[32]?.length == 32)
     }
