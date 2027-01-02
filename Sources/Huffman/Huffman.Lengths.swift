@@ -66,6 +66,8 @@ extension Huffman.Lengths {
             return
         }
 
+        guard !grow(&values, of: ranked, spare: spare, weights: weights, limit: limit) else { return }
+
         let taken = 2 &* weights.count &- 2
         let levels = max(1, min(limit, weights.dropLast().count))
         var isLeaf = [Bool](repeating: false, count: levels &* taken)
@@ -110,5 +112,67 @@ extension Huffman.Lengths {
             }
             remaining = 2 &* (remaining &- leaves)
         }
+    }
+
+    private static func grow(
+        _ values: inout [Huffman.Length],
+        of ranked: [(frequency: UInt64, symbol: Int)],
+        spare: Int,
+        weights: [UInt128],
+        limit: Int
+    ) -> Bool {
+        let count = weights.count
+        var nodes = weights
+        nodes[0] &+= nodes[1]
+        var node = 0
+        var leaf = 2
+        for next in 1..<(count &- 1) {
+            if leaf >= count || node < next && nodes[node] < nodes[leaf] {
+                nodes[next] = nodes[node]
+                nodes[node] = UInt128(truncatingIfNeeded: next)
+                node &+= 1
+            } else {
+                nodes[next] = nodes[leaf]
+                leaf &+= 1
+            }
+            if leaf >= count || node < next && nodes[node] < nodes[leaf] {
+                nodes[next] &+= nodes[node]
+                nodes[node] = UInt128(truncatingIfNeeded: next)
+                node &+= 1
+            } else {
+                nodes[next] &+= nodes[leaf]
+                leaf &+= 1
+            }
+        }
+
+        nodes[count &- 2] = 0
+        for index in (0..<(count &- 2)).reversed() {
+            nodes[index] = nodes[Int(truncatingIfNeeded: nodes[index])] &+ 1
+        }
+
+        var open = 1
+        var depth = 0
+        var inner = count &- 2
+        var index = count &- 1
+        while open > 0 {
+            var used = 0
+            while inner >= 0, nodes[inner] == UInt128(truncatingIfNeeded: depth) {
+                used &+= 1
+                inner &-= 1
+            }
+            while open > used {
+                nodes[index] = UInt128(truncatingIfNeeded: depth)
+                index &-= 1
+                open &-= 1
+            }
+            open = 2 &* used
+            depth &+= 1
+        }
+
+        guard nodes[0] <= UInt128(truncatingIfNeeded: limit) else { return false }
+        for (entry, length) in zip(ranked, nodes.dropFirst(spare)) {
+            values[entry.symbol] = Huffman.Length(unchecked: UInt8(truncatingIfNeeded: length))
+        }
+        return true
     }
 }
