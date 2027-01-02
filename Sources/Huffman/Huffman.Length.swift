@@ -1,5 +1,5 @@
 extension Huffman {
-    @frozen public struct Length: Hashable, Sendable {
+    @frozen public struct Length: Hashable {
         public let bits: UInt8
 
         @usableFromInline
