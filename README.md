@@ -35,6 +35,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Huffman.Code` (struct)
 - `Huffman.Completeness` (enum)
 - `Huffman.Error` (enum)
+- `Huffman.Length` (struct)
 - `Huffman.Lengths` (struct)
 - `Huffman.Match` (struct)
 - `Huffman.Ones` (enum)
