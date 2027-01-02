@@ -11,3 +11,10 @@ extension Huffman.Table {
         var width: UInt8
     }
 }
+
+extension Huffman.Table.Entry {
+    @inlinable
+    var match: Huffman.Match? {
+        length > 0 ? Huffman.Match(symbol: UInt16(truncatingIfNeeded: value), length: length) : nil
+    }
+}
